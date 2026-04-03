@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中药饮片炒炙生产全流程智能化管控系统</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Microsoft YaHei', 'SimHei', Arial, sans-serif;
+    background: #0a1628;
+    color: #e0e0e0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(180deg, #0f2847 0%, #0a1e3a 100%);
+    border-bottom: 1px solid #1a3a5c;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 50px;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  .header-time {
+    background: #0d3b1e;
+    border: 1px solid #1a6b35;
+    border-radius: 4px;
+    padding: 2px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .header-time .date { color: #4caf50; font-size: 11px; }
+  .header-time .time { color: #4caf50; font-size: 16px; font-weight: bold; }
+  .header-org {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #5bbcf5;
+    font-size: 14px;
+  }
+  .header-org .logo {
+    width: 28px; height: 28px;
+    background: #1565c0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: white; font-weight: bold;
+  }
+  .header-title {
+    color: #f0c040;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    text-align: center;
+    flex: 1;
+  }
+  .header-right {
+    display: flex;
+    gap: 12px;
+  }
+  .btn-restart {
+    background: #1b5e20;
+    border: 1px solid #2e7d32;
+    color: #4caf50;
+    padding: 6px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .btn-emergency {
+    background: #7f0000;
+    border: 1px solid #b71c1c;
+    color: #ff5252;
+    padding: 6px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+  }
+  .btn-restart::before { content: '● '; }
+  .btn-emergency::before { content: '● '; }
+
+  /* Main Layout */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    padding: 10px;
+    height: calc(100vh - 50px);
+  }
+
+  /* Panel Styles */
+  .panel {
+    background: rgba(10, 25, 50, 0.8);
+    border: 1px solid #1a3a5c;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: #5bbcf5;
+    padding: 6px 10px;
+    border-bottom: 1px solid #1a3a5c;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .panel-title::before {
+    content: '▍';
+    color: #2196f3;
+  }
+  .panel-body { padding: 8px 10px; }
+
+  /* Column layouts */
+  .col { display: flex; flex-direction: column; gap: 10px; }
+
+  /* Camera Section */
+  .camera-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .camera-box {
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .camera-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .camera-label .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot-blue { background: #2196f3; }
+  .dot-orange { background: #ff9800; }
+  .dot-green { background: #4caf50; }
+  .camera-feed {
+    width: 100%;
+    height: 100px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .camera-feed img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .camera-feed .placeholder {
+    color: #555;
+    font-size: 12px;
+    text-align: center;
+  }
+  .camera-feed .machine-img {
+    width: 60%;
+    height: 80%;
+    background: #2a2a3e;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .machine-img .bowl {
+    width: 50px; height: 35px;
+    background: #c8a23c;
+    border-radius: 0 0 25px 25px;
+    position: relative;
+  }
+  .status-badges {
+    display: flex;
+    gap: 6px;
+    padding: 2px 8px 4px;
+    font-size: 11px;
+  }
+  .badge {
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-size: 10px;
+  }
+  .badge-green { background: #1b5e20; color: #4caf50; border: 1px solid #2e7d32; }
+  .badge-blue { background: #0d47a1; color: #42a5f5; border: 1px solid #1565c0; }
+  .badge-orange { background: #e65100; color: #ff9800; border: 1px solid #ef6c00; }
+
+  /* Progress Bars */
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: #aaa;
+    min-width: 70px;
+  }
+  .progress-bar-wrap {
+    flex: 1;
+    height: 20px;
+    background: #1a2940;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+  .progress-green { background: linear-gradient(90deg, #1b5e20, #4caf50); }
+  .progress-blue { background: linear-gradient(90deg, #0d47a1, #2196f3); }
+  .progress-orange { background: linear-gradient(90deg, #e65100, #ff9800); }
+  .checkbox-group {
+    display: flex;
+    gap: 10px;
+    font-size: 11px;
+    color: #888;
+    align-items: center;
+  }
+  .checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+
+  /* Parameter inputs */
+  .param-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+    font-size: 12px;
+  }
+  .param-label { color: #888; min-width: 70px; }
+  .param-input {
+    background: #0a1628;
+    border: 1px solid #1a3a5c;
+    color: #e0e0e0;
+    padding: 3px 8px;
+    width: 60px;
+    border-radius: 3px;
+    text-align: center;
+    font-size: 12px;
+  }
+  .param-unit { color: #666; font-size: 11px; }
+
+  /* Section divider */
+  .section-sub {
+    font-size: 12px;
+    color: #888;
+    margin: 6px 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .section-sub::before { content: '▸'; color: #2196f3; }
+
+  /* Chart area */
+  .chart-area {
+    width: 100%;
+    height: 120px;
+    background: #0a1628;
+    border: 1px solid #1a3a5c;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  canvas { display: block; }
+
+  /* Materials Panel (middle) */
+  .material-info {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  .material-info .label { color: #888; }
+  .material-info .value { color: #e0e0e0; }
+  .material-img {
+    width: 60px;
+    height: 50px;
+    background: #2a2a3e;
+    border-radius: 4px;
+    border: 1px solid #333;
+    float: right;
+  }
+
+  /* Moisture Panel */
+  .moisture-value {
+    font-size: 32px;
+    font-weight: bold;
+    color: #4caf50;
+    margin: 4px 0;
+  }
+  .moisture-unit { font-size: 14px; color: #888; }
+  .threshold-row {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    margin: 4px 0;
+    align-items: center;
+  }
+  .threshold-label { color: #888; }
+  .threshold-input {
+    background: #0a1628;
+    border: 1px solid #1a3a5c;
+    color: #e0e0e0;
+    padding: 2px 6px;
+    width: 45px;
+    text-align: center;
+    border-radius: 3px;
+    font-size: 12px;
+  }
+
+  /* Gas Sensor */
+  .gas-value {
+    font-size: 28px;
+    font-weight: bold;
+    color: #2196f3;
+  }
+  .gas-unit { font-size: 14px; color: #888; }
+
+  /* Log Panel */
+  .log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .log-count { font-size: 12px; color: #888; }
+  .log-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .log-btn {
+    font-size: 11px;
+    background: transparent;
+    border: 1px solid #1a3a5c;
+    color: #5bbcf5;
+    padding: 2px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .log-entry {
+    background: #0d1b30;
+    border: 1px solid #1a3a5c;
+    border-radius: 4px;
+    padding: 6px 10px;
+    margin-bottom: 4px;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .log-time { color: #5bbcf5; margin-right: 8px; white-space: nowrap; }
+  .log-msg { color: #ccc; flex: 1; }
+  .log-action-btn {
+    font-size: 10px;
+    background: #1a3a5c;
+    border: none;
+    color: #5bbcf5;
+    padding: 2px 6px;
+    border-radius: 2px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Machine controls */
+  .machine-ctrl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .machine-box {
+    background: rgba(10, 22, 40, 0.6);
+    border: 1px solid #1a3a5c;
+    border-radius: 4px;
+    padding: 8px;
+  }
+  .machine-box .sub-title {
+    font-size: 12px;
+    color: #5bbcf5;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .temp-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 3px 0;
+    font-size: 12px;
+  }
+  .temp-label { color: #888; min-width: 55px; }
+  .temp-value { color: #ff9800; font-weight: bold; }
+
+  /* Buttons */
+  .ctrl-btn {
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-size: 11px;
+    cursor: pointer;
+    border: none;
+  }
+  .ctrl-btn-green { background: #1b5e20; color: #4caf50; border: 1px solid #2e7d32; }
+  .ctrl-btn-red { background: #7f0000; color: #ff5252; border: 1px solid #b71c1c; }
+  .ctrl-btn-orange { background: #e65100; color: #ff9800; border: 1px solid #ef6c00; }
+
+  /* Legend */
+  .chart-legend {
+    display: flex;
+    gap: 12px;
+    font-size: 10px;
+    justify-content: flex-end;
+    margin: 4px 0;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .legend-line {
+    width: 16px;
+    height: 2px;
+    display: inline-block;
+  }
+  .legend-dash {
+    width: 16px;
+    height: 0;
+    border-top: 2px dashed;
+    display: inline-block;
+  }
+
+  /* Conveyor sub section */
+  .conveyor-section { margin-bottom: 8px; }
+  .conveyor-title {
+    font-size: 12px;
+    color: #aaa;
+    margin-bottom: 4px;
+  }
+
+  /* Right panel status controls */
+  .status-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+  }
+
+  .inline-flex {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* RPM display */
+  .rpm-display {
+    margin: 6px 0;
+  }
+  .rpm-label { font-size: 12px; color: #888; }
+  .rpm-value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #4caf50;
+  }
+  .rpm-unit { font-size: 12px; color: #888; }
+
+  /* Real-time indicator */
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .live-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #4caf50;
+    animation: blink 1s infinite;
+    display: inline-block;
+  }
+
+  .panel-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+  }
+
+  .switch-track {
+    width: 36px;
+    height: 18px;
+    background: #1b5e20;
+    border-radius: 9px;
+    position: relative;
+    cursor: pointer;
+    display: inline-block;
+  }
+  .switch-track.off { background: #555; }
+  .switch-thumb {
+    width: 14px;
+    height: 14px;
+    background: #4caf50;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    transition: 0.2s;
+  }
+  .switch-track.off .switch-thumb {
+    right: auto;
+    left: 2px;
+    background: #888;
+  }
+
+  /* Temperature chart specific */
+  .chart-container {
+    position: relative;
+  }
+  .chart-timestamp {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    font-size: 10px;
+    color: #555;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-time">
+      <div class="date" id="currentDate">2026年04月02日</div>
+      <div class="time" id="currentTime">16:10:36</div>
+    </div>
+    <div class="header-org">
+      <div class="logo">智</div>
+      <span>杭州铭润智控科技有限公司</span>
+    </div>
+  </div>
+  <div class="header-title">···中药饮片炒炙生产全流程智能化管控系统···</div>
+  <div class="header-right">
+    <button class="btn-restart">全部重启</button>
+    <button class="btn-emergency">紧急停止</button>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+
+  <!-- ========== Left Column ========== -->
+  <div class="col">
+
+    <!-- 工业相机图像 -->
+    <div class="panel" style="flex: 0 0 auto;">
+      <div class="panel-title">
+        工业相机图像
+        <span style="margin-left:auto; font-size:11px; color:#888;">运行中 <span class="live-dot"></span></span>
+      </div>
+      <div class="panel-body">
+        <div class="camera-grid">
+          <div class="camera-box">
+            <div class="camera-label">
+              <span class="dot dot-blue"></span>
+              <span style="color:#42a5f5;">进料口</span>
+              <span style="color:#4caf50; font-size:11px;">在线</span>
+            </div>
+            <div class="camera-feed">
+              <div class="placeholder">
+                <svg width="60" height="50" viewBox="0 0 60 50">
+                  <rect x="5" y="10" width="50" height="30" rx="3" fill="#2a2a3e" stroke="#444" stroke-width="1"/>
+                  <ellipse cx="30" cy="38" rx="18" ry="8" fill="#c8a23c" opacity="0.7"/>
+                  <circle cx="12" cy="12" rx="4" fill="#666"/>
+                  <text x="30" y="28" text-anchor="middle" fill="#666" font-size="8">摄像头1</text>
+                </svg>
+              </div>
+            </div>
+            <div class="status-badges">
+              <span class="badge badge-green">● 运行</span>
+              <span class="badge badge-blue">高清</span>
+            </div>
+          </div>
+          <div class="camera-box">
+            <div class="camera-label">
+              <span class="dot dot-orange"></span>
+              <span style="color:#ff9800;">出料口</span>
+              <span style="color:#4caf50; font-size:11px;">在线</span>
+            </div>
+            <div class="camera-feed">
+              <div class="placeholder">
+                <svg width="60" height="50" viewBox="0 0 60 50">
+                  <rect x="5" y="10" width="50" height="30" rx="3" fill="#2a2a3e" stroke="#444" stroke-width="1"/>
+                  <ellipse cx="30" cy="38" rx="18" ry="8" fill="#c8a23c" opacity="0.7"/>
+                  <circle cx="12" cy="12" rx="4" fill="#666"/>
+                  <text x="30" y="28" text-anchor="middle" fill="#666" font-size="8">摄像头2</text>
+                </svg>
+              </div>
+            </div>
+            <div class="status-badges">
+              <span class="badge badge-green">● 运行</span>
+              <span class="badge badge-blue">高清</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 传送带控制 -->
+    <div class="panel" style="flex: 0 0 auto;">
+      <div class="panel-title">传送带控制</div>
+      <div class="panel-body">
+        <div class="conveyor-section">
+          <div class="conveyor-title">进料传送带</div>
+          <div class="progress-row">
+            <div class="progress-bar-wrap">
+              <div class="progress-bar progress-green" style="width: 65%;" id="conveyorIn"></div>
+            </div>
+            <div class="checkbox-group">
+              <label><input type="checkbox" checked disabled> 已启动</label>
+              <label><input type="checkbox" disabled> 停止</label>
+            </div>
+          </div>
+        </div>
+        <div class="conveyor-section">
+          <div class="conveyor-title">出料传送带</div>
+          <div class="progress-row">
+            <div class="progress-bar-wrap">
+              <div class="progress-bar progress-blue" style="width: 40%;" id="conveyorOut"></div>
+            </div>
+            <div class="checkbox-group">
+              <label><input type="checkbox" checked disabled> 已启动</label>
+              <label><input type="checkbox" disabled> 停止</label>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
+          <div class="param-row">
+            <span class="param-label">前带启动时间</span>
+            <input class="param-input" value="100" readonly>
+            <span class="param-unit">秒</span>
+          </div>
+          <div class="param-row">
+            <span class="param-label">前带间隔时间</span>
+            <input class="param-input" value="100" readonly>
+            <span class="param-unit">秒</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 炒药机控制 -->
+    <div class="panel" style="flex: 1;">
+      <div class="panel-title">炒药机控制</div>
+      <div class="panel-body">
+        <div class="machine-ctrl">
+          <!-- 炒药机1 -->
+          <div class="machine-box">
+            <div class="sub-title">
+              <span>炒药机 1</span>
+              <div class="inline-flex">
+                <div class="switch-track"><div class="switch-thumb"></div></div>
+                <div class="checkbox-group"><label><input type="checkbox" disabled> 温热停止</label></div>
+              </div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-bar-wrap">
+                <div class="progress-bar progress-green" style="width: 75%;"></div>
+              </div>
+            </div>
+            <div class="temp-row">
+              <span class="temp-label">一区温度</span>
+              <input class="param-input" value="270" readonly>
+              <span class="param-unit">°C</span>
+            </div>
+            <div class="temp-row">
+              <span class="temp-label">二区温度</span>
+              <input class="param-input" value="270" readonly>
+              <span class="param-unit">°C</span>
+            </div>
+            <div class="temp-row" style="margin-top:4px;">
+              <span class="temp-label">当前频率</span>
+              <span class="temp-value" style="font-size:16px;">9</span>
+              <span class="param-unit">Hz</span>
+            </div>
+            <div style="margin-top:6px;">
+              <button class="ctrl-btn ctrl-btn-green">▶ 正转启动</button>
+              <button class="ctrl-btn ctrl-btn-red" style="margin-left:4px;">■ 已停止</button>
+            </div>
+          </div>
+
+          <!-- 炒药机2 -->
+          <div class="machine-box">
+            <div class="sub-title">
+              <span>炒药机 2</span>
+              <div class="inline-flex">
+                <div class="switch-track"><div class="switch-thumb"></div></div>
+                <div class="checkbox-group"><label><input type="checkbox" disabled> 温热停止</label></div>
+              </div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-bar-wrap">
+                <div class="progress-bar progress-green" style="width: 80%;"></div>
+              </div>
+            </div>
+            <div class="temp-row">
+              <span class="temp-label">一区温度</span>
+              <input class="param-input" value="279" readonly>
+              <span class="param-unit">°C</span>
+            </div>
+            <div class="temp-row">
+              <span class="temp-label">二区温度</span>
+              <input class="param-input" value="37" readonly>
+              <span class="param-unit">°C</span>
+            </div>
+            <div class="temp-row" style="margin-top:4px;">
+              <span class="temp-label">当前频率</span>
+              <span class="temp-value" style="font-size:16px;">9</span>
+              <span class="param-unit">Hz</span>
+            </div>
+            <div style="margin-top:6px;">
+              <button class="ctrl-btn ctrl-btn-green">▶ 正转启动</button>
+              <button class="ctrl-btn ctrl-btn-red" style="margin-left:4px;">■ 反转停止</button>
+            </div>
+            <div class="param-row" style="margin-top:6px;">
+              <span class="param-label">报警阈值</span>
+              <input class="param-input" value="400" readonly>
+              <span class="param-unit">°C</span>
+            </div>
+            <div class="rpm-display">
+              <div class="rpm-label">当前转速</div>
+              <span class="rpm-value">540</span>
+              <span class="rpm-unit">rpm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Middle Column ========== -->
+  <div class="col">
+
+    <!-- 当前饮片及辅料 -->
+    <div class="panel" style="flex: 0 0 auto;">
+      <div class="panel-title">当前饮片及辅料</div>
+      <div class="panel-body">
+        <div style="display:flex; gap:12px;">
+          <div style="flex:1;">
+            <div class="material-info">
+              <span class="label">药材：</span><span class="value">河砂</span>
+              <span class="label">炒炙时间：</span><span class="value">2分30秒</span>
+              <span class="label">炒炙温度：</span><span class="value" style="color:#ff9800;">270°C</span>
+              <span class="label">炒炙频率：</span><span class="value">9 Hz</span>
+            </div>
+          </div>
+          <div class="material-img" style="display:flex; align-items:center; justify-content:center;">
+            <svg width="40" height="35" viewBox="0 0 40 35">
+              <rect x="2" y="2" width="36" height="31" rx="3" fill="#3a3a4e" stroke="#555"/>
+              <text x="20" y="20" text-anchor="middle" fill="#888" font-size="8">辅料</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 温度变化图 -->
+    <div class="panel" style="flex: 1;">
+      <div class="panel-title">温度变化图 (°C)</div>
+      <div class="panel-body">
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-line" style="background:#ff9800;"></span> 炒炙温度</span>
+          <span class="legend-item"><span class="legend-line" style="background:#4caf50;"></span> 一区温度</span>
+          <span class="legend-item"><span class="legend-line" style="background:#2196f3;"></span> 二区温度</span>
+        </div>
+        <div class="chart-area chart-container">
+          <canvas id="tempChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- 炒药机控制 (补充参数) -->
+    <div class="panel" style="flex: 0 0 auto;">
+      <div class="panel-title">运行参数</div>
+      <div class="panel-body">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="param-row">
+            <span class="param-label">报警阈值</span>
+            <input class="param-input" value="400" readonly>
+            <span class="param-unit">°C</span>
+          </div>
+          <div class="param-row">
+            <span class="param-label">振频频率</span>
+            <input class="param-input" value="9" readonly>
+            <span class="param-unit">Hz</span>
+          </div>
+        </div>
+        <div class="rpm-display" style="text-align:center; margin-top:8px;">
+          <div class="rpm-label">当前转速</div>
+          <span class="rpm-value" style="font-size:32px;">540</span>
+          <span class="rpm-unit">rpm</span>
+        </div>
+        <div style="text-align:center; margin-top:6px;">
+          <button class="ctrl-btn ctrl-btn-green" style="padding:5px 20px;">▶ 正转启动</button>
+          <button class="ctrl-btn ctrl-btn-red" style="padding:5px 20px; margin-left:8px;">■ 反转停止</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Right Column ========== -->
+  <div class="col">
+
+    <!-- 近红外水分测定仪 -->
+    <div class="panel" style="flex: 0 0 auto;">
+      <div class="panel-title">
+        近红外水分测定仪
+        <span style="margin-left:auto; font-size:11px; color:#888;">待机</span>
+      </div>
+      <div class="panel-toolbar">
+        <div class="switch-track"><div class="switch-thumb"></div></div>
+        <div class="progress-bar-wrap" style="flex:1; height:14px;">
+          <div class="progress-bar progress-green" style="width: 50%;"></div>
+        </div>
+        <div class="checkbox-group"><label><input type="checkbox" disabled> 停止</label></div>
+      </div>
+      <div class="panel-body">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+          <div>
+            <div style="font-size:12px; color:#888;">当前水分值</div>
+            <div class="moisture-value">12.00 <span class="moisture-unit">%</span></div>
+          </div>
+          <div class="threshold-row">
+            <span class="threshold-label">下限值</span>
+            <input class="threshold-input" value="3"> <span class="param-unit">%</span>
+            <span class="threshold-label" style="margin-left:8px;">上限值</span>
+            <input class="threshold-input" value="8"> <span class="param-unit">%</span>
+          </div>
+        </div>
+        <div class="section-sub">实时变化图</div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-line" style="background:#ff5252;"></span> 水分</span>
+          <span class="legend-item"><span class="legend-dash" style="border-color:#4caf50;"></span> 上限值</span>
+          <span class="legend-item"><span class="legend-dash" style="border-color:#2196f3;"></span> 下限值</span>
+        </div>
+        <div class="chart-area">
+          <canvas id="moistureChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- 气味传感器监测 -->
+    <div class="panel" style="flex: 0 0 auto;">
+      <div class="panel-title">
+        气味传感器监测
+        <span style="margin-left:auto; font-size:11px; color:#888;">待机</span>
+      </div>
+      <div class="panel-toolbar">
+        <div class="progress-bar-wrap" style="flex:1; height:14px;">
+          <div class="progress-bar progress-green" style="width: 60%;"></div>
+        </div>
+        <div class="checkbox-group"><label><input type="checkbox" disabled> 停止</label></div>
+      </div>
+      <div class="panel-body">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+          <div>
+            <div style="font-size:12px; color:#888;">当前浓度值</div>
+            <div class="gas-value">0 <span class="gas-unit">PPM</span></div>
+          </div>
+          <div class="threshold-row">
+            <span class="threshold-label">下限值</span>
+            <input class="threshold-input" value="50"> <span class="param-unit">PPM</span>
+            <span class="threshold-label" style="margin-left:8px;">上限值</span>
+            <input class="threshold-input" value="90"> <span class="param-unit">PPM</span>
+          </div>
+        </div>
+        <div class="section-sub">实时变化图</div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-line" style="background:#ff5252;"></span> 实时变化</span>
+          <span class="legend-item"><span class="legend-dash" style="border-color:#ff9800;"></span> 上限值</span>
+          <span class="legend-item"><span class="legend-dash" style="border-color:#4caf50;"></span> 下限值</span>
+        </div>
+        <div class="chart-area">
+          <canvas id="gasChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- 日志记录 -->
+    <div class="panel" style="flex: 1;">
+      <div class="panel-title">日志记录</div>
+      <div class="panel-body">
+        <div class="log-header">
+          <span class="log-count">共 <span style="color:#5bbcf5;">2</span> 条</span>
+          <div class="log-actions">
+            <button class="log-btn">刷新</button>
+            <button class="log-btn">清空</button>
+          </div>
+        </div>
+        <div class="log-entry">
+          <div>
+            <span class="log-time">2026/04/02 15:53:12</span>
+            <span class="log-msg">进料传送带启动成功</span>
+          </div>
+          <button class="log-action-btn">传送中</button>
+        </div>
+        <div class="log-entry">
+          <div>
+            <span class="log-time">2026/04/02 15:53:10</span>
+            <span class="log-msg">出料传送带启动成功，工作时间 100秒，间隔时间 100秒</span>
+          </div>
+          <button class="log-action-btn">传送中</button>
+        </div>
+        <div class="log-entry" style="border-color: #2e7d32;">
+          <div>
+            <span class="log-time">2026/04/02 15:52:45</span>
+            <span class="log-msg">炒药机1启动，温度设定270°C</span>
+          </div>
+          <button class="log-action-btn">运行中</button>
+        </div>
+        <div class="log-entry" style="border-color: #2e7d32;">
+          <div>
+            <span class="log-time">2026/04/02 15:52:30</span>
+            <span class="log-msg">系统初始化完成，各模块自检通过</span>
+          </div>
+          <button class="log-action-btn">已完成</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== Real-time Clock ==========
+function updateClock() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const h = String(now.getHours()).padStart(2, '0');
+  const min = String(now.getMinutes()).padStart(2, '0');
+  const s = String(now.getSeconds()).padStart(2, '0');
+  document.getElementById('currentDate').textContent = `${y}年${m}月${d}日`;
+  document.getElementById('currentTime').textContent = `${h}:${min}:${s}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ========== Chart Rendering ==========
+function initChart(canvasId, config) {
+  const canvas = document.getElementById(canvasId);
+  const parent = canvas.parentElement;
+  canvas.width = parent.clientWidth;
+  canvas.height = parent.clientHeight;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pad = { top: 15, right: 10, bottom: 20, left: 40 };
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top - pad.bottom;
+
+  function draw(dataSet) {
+    ctx.clearRect(0, 0, W, H);
+
+    // Grid
+    ctx.strokeStyle = '#1a3a5c';
+    ctx.lineWidth = 0.5;
+    const gridLines = 5;
+    for (let i = 0; i <= gridLines; i++) {
+      const y = pad.top + (ch / gridLines) * i;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(W - pad.right, y);
+      ctx.stroke();
+      // Y labels
+      const val = config.maxY - (config.maxY - config.minY) / gridLines * i;
+      ctx.fillStyle = '#555';
+      ctx.font = '9px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(val.toFixed(0), pad.left - 4, y + 3);
+    }
+
+    // Time labels
+    ctx.fillStyle = '#555';
+    ctx.font = '9px sans-serif';
+    ctx.textAlign = 'center';
+    const timeLabels = config.timeLabels || [];
+    timeLabels.forEach((t, i) => {
+      const x = pad.left + (cw / (timeLabels.length - 1)) * i;
+      ctx.fillText(t, x, H - 4);
+    });
+
+    // Threshold lines
+    if (config.thresholds) {
+      config.thresholds.forEach(th => {
+        const y = pad.top + ch - (th.value - config.minY) / (config.maxY - config.minY) * ch;
+        ctx.strokeStyle = th.color;
+        ctx.lineWidth = 1;
+        ctx.setLineDash(th.dash || []);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(W - pad.right, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+    }
+
+    // Data lines
+    dataSet.forEach(ds => {
+      if (ds.data.length < 2) return;
+      ctx.strokeStyle = ds.color;
+      ctx.lineWidth = ds.width || 1.5;
+      ctx.setLineDash(ds.dash || []);
+      ctx.beginPath();
+      ds.data.forEach((val, i) => {
+        const x = pad.left + (cw / (ds.data.length - 1)) * i;
+        const y = pad.top + ch - (val - config.minY) / (config.maxY - config.minY) * ch;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+  }
+
+  return { draw, canvas, ctx };
+}
+
+// Temperature Chart
+const tempChart = initChart('tempChart', {
+  minY: 0, maxY: 300,
+  timeLabels: ['10:08', '10:09', '10:10', '10:11', '10:12'],
+});
+const tempData = [
+  { data: [180, 210, 240, 260, 270, 270, 268, 270, 271, 270], color: '#ff9800', width: 2 },
+  { data: [150, 190, 230, 255, 265, 270, 270, 270, 270, 270], color: '#4caf50', width: 1.5 },
+  { data: [20, 22, 25, 30, 33, 35, 36, 37, 37, 37], color: '#2196f3', width: 1.5 },
+];
+tempChart.draw(tempData);
+
+// Moisture Chart
+const moistChart = initChart('moistureChart', {
+  minY: 0, maxY: 15,
+  timeLabels: ['15:50', '15:51', '15:52', '15:53'],
+  thresholds: [
+    { value: 8, color: '#4caf50', dash: [4, 4] },
+    { value: 3, color: '#2196f3', dash: [4, 4] },
+  ]
+});
+const moistData = [
+  { data: [12, 12, 12, 12, 12, 12, 12, 12], color: '#ff5252', width: 2 },
+];
+moistChart.draw(moistData);
+
+// Gas Chart
+const gasChart = initChart('gasChart', {
+  minY: 0, maxY: 100,
+  timeLabels: ['14:11:06', '14:11:12', '14:11:18', '14:11:24'],
+  thresholds: [
+    { value: 90, color: '#ff9800', dash: [6, 3] },
+    { value: 50, color: '#4caf50', dash: [6, 3] },
+  ]
+});
+const gasData = [
+  { data: [0, 0, 0, 0, 0, 0, 0, 0], color: '#ff5252', width: 2 },
+];
+gasChart.draw(gasData);
+
+// ========== Animate conveyor progress bars ==========
+let convIn = 65, convOut = 40, convDir1 = 1, convDir2 = 1;
+setInterval(() => {
+  convIn += convDir1 * 0.5;
+  convOut += convDir2 * 0.3;
+  if (convIn > 95 || convIn < 10) convDir1 *= -1;
+  if (convOut > 85 || convOut < 5) convDir2 *= -1;
+  document.getElementById('conveyorIn').style.width = convIn + '%';
+  document.getElementById('conveyorOut').style.width = convOut + '%';
+}, 100);
+
+// ========== Resize handler ==========
+window.addEventListener('resize', () => {
+  tempChart.canvas.width = tempChart.canvas.parentElement.clientWidth;
+  tempChart.canvas.height = tempChart.canvas.parentElement.clientHeight;
+  tempChart.draw(tempData);
+
+  moistChart.canvas.width = moistChart.canvas.parentElement.clientWidth;
+  moistChart.canvas.height = moistChart.canvas.parentElement.clientHeight;
+  moistChart.draw(moistData);
+
+  gasChart.canvas.width = gasChart.canvas.parentElement.clientWidth;
+  gasChart.canvas.height = gasChart.canvas.parentElement.clientHeight;
+  gasChart.draw(gasData);
+});
+</script>
+</body>
+</html>
